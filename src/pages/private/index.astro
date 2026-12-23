@@ -1,6 +1,6 @@
 ---
 // The private section's front page: a list of private projects, and a Lock
-// button. The Worker only sends it after the unlock code (worker/auth.js).
+// button. The Worker only sends it after the PIN (worker/auth.js).
 // The layout is in src/styles/private.css.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import "../../styles/editorial.css";
@@ -28,7 +28,7 @@ import "../../styles/private.css";
 
   {/* To add a private project: copy one <li> here and add its page next to
       src/pages/private/fitness-tracking.astro. Everything under /private/ needs the
-      unlock code on the site, but the repo is public on GitHub: never put passwords, keys
+      PIN on the site, but the repo is public on GitHub: never put passwords, keys
       or anything sensitive in these files. */}
   <section class="h-section" aria-labelledby="priv-h">
     <div class="section-head">
@@ -39,6 +39,12 @@ import "../../styles/private.css";
         <p class="kicker"><span class="k">Private</span> <span>2026</span></p>
         <h3 class="hed"><a href="/private/fitness-tracking">Fitness Tracking</a></h3>
         <p class="h-text">Workout log, Push / Pull / Legs plan, strength and volume charts, and lift rankings.</p>
+      </li>
+      <li>
+        <p class="kicker"><span class="k">Private</span> <span>2026</span></p>
+        {/* Its own Worker, in the repo job-agent (worker/auth.js passes it on) */}
+        <h3 class="hed"><a href="/private/jobs/">Job Agent</a></h3>
+        <p class="h-text">Finds jobs, prepares applications for my approval, and tracks the replies.</p>
       </li>
     </ul>
   </section>

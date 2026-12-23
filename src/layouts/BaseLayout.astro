@@ -65,7 +65,7 @@ const year = new Date().getFullYear();
   <link rel="preload" href="/fonts/libre-franklin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href={siteCss}>
   {/* Shows the Private tab (and hides the lock) once it's unlocked. It reads the
-       signed_in=1 cookie the unlock code sets (worker/auth.js), which only changes
+       signed_in=1 cookie the PIN sets (worker/auth.js), which only changes
        what's shown. Inline, so it runs before the page paints, with no extra request. */}
   <script is:inline>if (/(?:^|;\s*)signed_in=1(?:;|$)/.test(document.cookie)) document.documentElement.classList.add("signed-in");</script>
   <slot name="head" />
@@ -133,7 +133,7 @@ const year = new Date().getFullYear();
       </div>
     </div></div></div>
   </footer>
-  <!-- The lock icon's code box (js/unlock.js); without scripts the icon just opens /unlock -->
+  <!-- The lock icon's PIN box (js/unlock.js); without scripts the icon just opens /unlock -->
   <dialog class="unlock-dialog" id="unlock-dialog" aria-labelledby="unlock-dialog-h">
     <div class="unlock-top">
       <h2 class="unlock-title" id="unlock-dialog-h">Private section</h2>
@@ -141,9 +141,9 @@ const year = new Date().getFullYear();
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
     </div>
-    <p class="unlock-note">A few personal projects, behind a code.</p>
+    <p class="unlock-note">A few personal projects, behind a PIN.</p>
     <form class="unlock-form" method="post" action="/unlock">
-      <label class="unlock-label" for="unlock-dialog-code">Code</label>
+      <label class="unlock-label" for="unlock-dialog-code">PIN</label>
       <input id="unlock-dialog-code" name="code" type="password" inputmode="numeric" autocomplete="off" aria-describedby="unlock-dialog-error" required>
       <button class="btn primary" type="submit">Unlock</button>
       <p class="unlock-error" id="unlock-dialog-error" role="alert" hidden></p>

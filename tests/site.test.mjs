@@ -17,7 +17,7 @@ const pages = files.map((f) => ({ file: f.split(path.sep).join("/"), html: fs.re
 const all = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 
 // Handled by the Worker, not files: unlocking and locking, the GitHub data and the fitness API
-const DYNAMIC = /^\/(unlock|lock)$|^\/data\/|^\/private\/api\//;
+const DYNAMIC = /^\/(unlock|lock)$|^\/data\/|^\/private\/(jobs|api)\//;
 
 // The file Cloudflare would serve for a site address, or null
 function fileFor(address) {
