@@ -132,6 +132,17 @@ test("without both secrets set, nothing private opens", async () => {
   }
 });
 
+test("a preview address never opens the private section, even with the right PIN or a real session", async () => {
+  const e = env();
+  const preview = "https://abc-alexanderk-dev.example.workers.dev";
+  const res = await handleAuth(new Request(preview + "/unlock", { method: "POST", body: new URLSearchParams({ code: "1234" }) }), e);
+  assert.equal(res.headers.get("Location"), "/unlock?next=%2Fprivate%2F&error=setup");
+  const cookie = await logIn(e);
+  assert.equal((await handleAuth(new Request(preview + "/private/jobs/", { headers: { Cookie: cookie } }), e)).status, 303);
+  assert.equal((await worker.fetch(new Request(preview + "/private/jobs/api/overview", { headers: { Cookie: cookie } }), e, { waitUntil() {} })).status, 401);
+  assert.equal(e.passed.length, 0);
+});
+
 test("the unlock page is served, or skipped when already unlocked", async () => {
   const e = env();
   const page = await handleAuth(get("/unlock?next=/private/notes.html"), e);
