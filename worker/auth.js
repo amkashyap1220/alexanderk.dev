@@ -38,7 +38,9 @@ const HOURS = 12;           // the longest a session lasts, even if the browser 
 const KNOWN_DAYS = 365;
 const enc = new TextEncoder();
 
-const configured = (env) => Boolean(env.UNLOCK_CODE && env.SESSION_KEY && env.SESSION_KEY.length >= 32 && env.GUESSES);
+// Only on the real site (and locally). Previews of a branch have public addresses and may count wrong tries separately.
+const HOSTS = ["alexanderk.dev", "localhost", "127.0.0.1"];
+const configured = (env, request) => HOSTS.includes(new URL(request.url).hostname) && Boolean(env.UNLOCK_CODE && env.SESSION_KEY && env.SESSION_KEY.length >= 32 && env.GUESSES);
 
 // Equal without leaking how much matched through timing: compare hashes, byte by byte, all the way through
 async function safeEqual(a, b) {
@@ -64,7 +66,7 @@ async function signedCookie(request, env, name) {
 }
 
 export async function unlocked(request, env) {
-  if (!configured(env)) return false;
+  if (!configured(env, request)) return false;
   return Number(await signedCookie(request, env, "session")) > Date.now();
 }
 
@@ -144,7 +146,7 @@ export async function handleAuth(request, env) {
 
     const form = await request.formData().catch(() => null);
     const sentNext = nextPath(form && form.get("next"));
-    if (!configured(env)) return redirect(unlockUrl(sentNext, "setup"));
+    if (!configured(env, request)) return redirect(unlockUrl(sentNext, "setup"));
 
     // Per connection first, then everyone together; both before the PIN is checked
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
