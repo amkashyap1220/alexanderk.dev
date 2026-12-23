@@ -4,6 +4,10 @@
   "compatibility_date": "2026-10-20",
   // Small script that keeps the GitHub numbers fresh (see worker/index.js)
   "main": "worker/index.js",
+  // No public address for each version: old versions keep old secrets and weaker checks on the PIN.
+  // The workers.dev address stays on, but the private section doesn't open there (worker/auth.js).
+  "preview_urls": false,
+  "workers_dev": true,
   // Before every deploy (and wrangler dev): run the tests, which build the site
   // and check every page, then build the pages into dist/. A failing test stops
   // the deploy, so a broken page or link never goes live.
