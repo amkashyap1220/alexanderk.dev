@@ -1,7 +1,7 @@
 /* ==========================================================================
    Cloudflare Worker: keeps the site's GitHub numbers fresh, and guards the
-   private section (the unlock code: see worker/auth.js; the fitness dashboard's data:
-   see worker/fitness.js).
+   private section (the PIN: see worker/auth.js and worker/guesses.js; the fitness
+   dashboard's data: see worker/fitness.js; the job dashboard: its own Worker).
 
    Every 5 minutes (Cron Trigger in wrangler.jsonc) it asks GitHub for every
    repo's stars, commit count, languages and last push, the last year of
@@ -23,6 +23,7 @@
 
 import { handleAuth, unlocked, privateResponse } from "./auth.js";
 import { handleFitness } from "./fitness.js";
+import { Guesses } from "./guesses.js";
 
 const USER = "amkashyap1220";
 const DATA_KEY = "github.json";
@@ -32,11 +33,11 @@ const NAME = /^[\w.-]+$/;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // The fitness dashboard's data (worker/fitness.js): unlocked only, and a 401 rather than a redirect
-    if (url.pathname.startsWith("/private/api/fitness/")) {
-      if (!(await unlocked(request, env))) return privateResponse(new Response('{"error":"Unlock first."}', { status: 401, headers: { "Content-Type": "application/json" } }));
-      return privateResponse(await handleFitness(request, env));
+    // The private dashboards' data: unlocked only, and a 401 rather than a redirect
+    if (/^\/private\/(jobs\/)?api\//.test(url.pathname) && !(await unlocked(request, env))) {
+      return privateResponse(new Response('{"error":"Unlock first."}', { status: 401, headers: { "Content-Type": "application/json" } }));
     }
+    if (url.pathname.startsWith("/private/api/fitness/")) return privateResponse(await handleFitness(request, env));   // worker/fitness.js
     const auth = await handleAuth(request, env);   // /unlock, /lock and /private/...
     if (auth) return auth;
     if (url.pathname !== "/data/github.json") return env.ASSETS.fetch(request);
@@ -201,4 +202,4 @@ async function siteRepos(env) {
   return [...found].map((r) => r.split("/"));
 }
 
-export { refresh };
+export { refresh, Guesses };

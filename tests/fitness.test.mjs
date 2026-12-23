@@ -45,7 +45,8 @@ function repo() {
 
 function env(extra = {}) {
   return {
-    UNLOCK_CODE: "1234", FITNESS_GITHUB_TOKEN: "token",
+    UNLOCK_CODE: "1234", SESSION_KEY: "k".repeat(44), FITNESS_GITHUB_TOKEN: "token",
+    GUESSES: { idFromName: (name) => name, get: () => ({ fetch: async () => Response.json({ allowed: true }) }) },
     UNLOCK_LIMITER: { limit: async () => ({ success: true }) },
     ASSETS: { fetch: async (req) => new Response("file " + new URL(req.url).pathname) },
     ...extra,

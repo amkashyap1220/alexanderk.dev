@@ -1,41 +1,44 @@
 /* ==========================================================================
-   The code that unlocks the private section (/private/...).
+   The PIN that unlocks the private section (/private/...).
 
-   One shared code, no usernames and no sign-up. It lives as a Worker secret
-   (Settings > Variables and Secrets), never in the repo:
-     UNLOCK_CODE
+   One PIN, no usernames and no sign-up. Two Worker secrets (Settings >
+   Variables and Secrets), never in the repo; without both, nothing opens:
+     UNLOCK_CODE   the PIN
+     SESSION_KEY   a long random value that signs the cookies
 
    - GET  /unlock   the unlock page (unlock.html); the lock icon in the
-                    header opens the same box in place
-   - POST /unlock   checks the code; on success sets a signed "session"
-                    cookie for a year, renewed each time you open a
-                    private page
+                    footer opens the same box in place
+   - POST /unlock   checks the PIN; on success sets a signed "session" cookie
+                    that goes when the browser closes, and after 12 hours at most
    - POST /lock     clears the cookie
    - /login         old address: sends you to /unlock
    - /private/...   only served with a valid session; otherwise redirects
                     to /unlock, which sends you back once it's unlocked
 
-   The cookie is "<expiry>.<signature>": an HMAC of the expiry, keyed by the
-   code. It can't be forged without the code, and changing the code locks
-   every device out. HttpOnly, so page scripts can't read it. A second
-   cookie, signed_in=1, is readable by the pages only so they can show the
-   Private tab (a line of script in BaseLayout's <head>); it unlocks nothing
-   by itself.
+   The session cookie is "<expiry>.<signature>": an HMAC of the expiry, keyed
+   by both secrets. The PIN alone is not enough to forge one, so a PIN can't be
+   guessed by sending made-up cookies. Changing either secret locks every
+   browser out. HttpOnly, so page scripts can't read it.
 
-   A short code is easy to guess by trying them all, so wrong guesses are
-   slowed twice over, without KV (so they can't use up the KV writes the
-   GitHub data needs):
+   Two more cookies unlock nothing by themselves:
+     signed_in=1   readable by the pages, so they can show the Private tab
+                   (a line of script in BaseLayout's <head>)
+     known         marks a browser that has unlocked before, which gets its
+                   own count of wrong tries (worker/guesses.js)
+
+   Wrong tries are limited three ways:
      UNLOCK_LIMITER   5 tries a minute per connection
      UNLOCK_GLOBAL    10 tries a minute for everyone together (counted per
-                      Cloudflare location), so switching connections
-                      doesn't help much either
+                      Cloudflare location)
+     GUESSES          a few wrong tries a day, counted in one place for the
+                      whole world (worker/guesses.js)
    ========================================================================== */
 
-const COOKIE = "session";
-const SESSION_DAYS = 365;   // and renewed every time a private page opens, so it stays unlocked
+const HOURS = 12;           // the longest a session lasts, even if the browser stays open
+const KNOWN_DAYS = 365;
 const enc = new TextEncoder();
 
-const configured = (env) => Boolean(env.UNLOCK_CODE);
+const configured = (env) => Boolean(env.UNLOCK_CODE && env.SESSION_KEY && env.SESSION_KEY.length >= 32 && env.GUESSES);
 
 // Equal without leaking how much matched through timing: compare hashes, byte by byte, all the way through
 async function safeEqual(a, b) {
@@ -46,18 +49,31 @@ async function safeEqual(a, b) {
   return diff === 0;
 }
 
-async function signature(env, expires) {
-  const key = await crypto.subtle.importKey("raw", enc.encode("session|" + env.UNLOCK_CODE),
+// The first word of the message says what it's for, so one kind of cookie can't pass for another
+async function signature(env, message) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.SESSION_KEY + "|" + env.UNLOCK_CODE),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(String(expires))));
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(message)));
   return btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// A signed cookie's value, if its signature is right: "<value>.<signature>"
+async function signedCookie(request, env, name) {
+  const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([\\w-]+)\\.([\\w-]+)`));
+  return m && (await safeEqual(m[2], await signature(env, `${name}|${m[1]}`))) ? m[1] : null;
 }
 
 export async function unlocked(request, env) {
   if (!configured(env)) return false;
-  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)session=(\d+)\.([\w-]+)/);
-  if (!m || Number(m[1]) < Date.now()) return false;
-  return safeEqual(m[2], await signature(env, m[1]));
+  return Number(await signedCookie(request, env, "session")) > Date.now();
+}
+
+// Counts this try, or says there are none left. Call again with right: true to take it back.
+async function guess(env, who, right = false) {
+  const res = await env.GUESSES.get(env.GUESSES.idFromName("all")).fetch("https://guesses/", {
+    method: "POST", body: JSON.stringify({ ...who, epoch: await signature(env, "epoch"), right }),
+  });
+  return (await res.json()).allowed === true;
 }
 
 // Only ever send people on into the private section (never to another site)
@@ -72,16 +88,16 @@ function redirect(to, cookies = []) {
   return new Response(null, { status: 303, headers });
 }
 
-// "signed_in=1" is only a display hint: it tells the pages' scripts to show the Private tab.
-// It grants nothing; the HttpOnly session cookie is what the Worker checks.
-const MAX_AGE = SESSION_DAYS * 86400;
-const hint = (on) => `signed_in=${on ? 1 : ""}; Path=/; Max-Age=${on ? MAX_AGE : 0}; Secure; SameSite=Lax`;
-const session = (value) => `${COOKIE}=${value}; Path=/; Max-Age=${value ? MAX_AGE : 0}; HttpOnly; Secure; SameSite=Lax`;
+// No Max-Age on the first two: they go when the browser closes
+const hint = (on) => `signed_in=${on ? "1; " : "; Max-Age=0; "}Path=/; Secure; SameSite=Lax`;
+const session = (value) => `session=${value}; ${value ? "" : "Max-Age=0; "}Path=/; HttpOnly; Secure; SameSite=Lax`;
 
-// A new session (and the Private tab hint), good for another SESSION_DAYS from now
-async function freshCookies(env) {
-  const expires = Date.now() + SESSION_DAYS * 86400000;
-  return [session(`${expires}.${await signature(env, expires)}`), hint(true)];
+async function newCookies(env, knownId) {
+  const expires = Date.now() + HOURS * 3600000, id = knownId || crypto.randomUUID();
+  return [
+    session(`${expires}.${await signature(env, `session|${expires}`)}`), hint(true),
+    `known=${id}.${await signature(env, `known|${id}`)}; Max-Age=${KNOWN_DAYS * 86400}; Path=/unlock; HttpOnly; Secure; SameSite=Lax`,
+  ];
 }
 
 const unlockUrl = (next, error) => "/unlock?" + new URLSearchParams({ next, ...(error ? { error } : {}) });
@@ -94,6 +110,13 @@ export function privateResponse(res) {
   return out;
 }
 
+const JOBS = /^\/private\/jobs(\/|$)/;
+function withoutCookies(request) {
+  const headers = new Headers(request.headers);
+  headers.delete("Cookie");
+  return new Request(request, { headers });
+}
+
 // Handles /unlock, /lock, /login and /private/...; returns null for anything else
 export async function handleAuth(request, env) {
   const url = new URL(request.url);
@@ -101,10 +124,9 @@ export async function handleAuth(request, env) {
 
   if (path === "/private" || path.startsWith("/private/")) {
     if (!(await unlocked(request, env))) return redirect(unlockUrl(nextPath(path)), [hint(false)]);   // expired: hide the tab too
-    // Unlocked: renew the session and the tab hint, so it stays unlocked as long as you keep visiting
-    const res = privateResponse(await env.ASSETS.fetch(request));
-    (await freshCookies(env)).forEach((c) => res.headers.append("Set-Cookie", c));
-    return res;
+    // The job agent is a Worker of its own (repo job-agent). It trusts this check, and has no public address.
+    if (JOBS.test(path)) return privateResponse(await env.JOB_AGENT.fetch(withoutCookies(request)));
+    return privateResponse(await env.ASSETS.fetch(request));
   }
 
   // The old login page's address, for bookmarks
@@ -115,7 +137,7 @@ export async function handleAuth(request, env) {
   if (path === "/unlock" || path === "/unlock.html") {
     const next = nextPath(url.searchParams.get("next"));
     if (request.method === "GET" || request.method === "HEAD") {
-      if (await unlocked(request, env)) return redirect(next, await freshCookies(env));   // also restores a missing tab hint
+      if (await unlocked(request, env)) return redirect(next, [hint(true)]);   // also restores a missing tab hint
       return privateResponse(await env.ASSETS.fetch(new Request(new URL("/unlock", url), request)));
     }
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
@@ -124,16 +146,21 @@ export async function handleAuth(request, env) {
     const sentNext = nextPath(form && form.get("next"));
     if (!configured(env)) return redirect(unlockUrl(sentNext, "setup"));
 
-    // Per connection first, then everyone together; both before the code is checked
+    // Per connection first, then everyone together; both before the PIN is checked
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     for (const [limiter, key] of [[env.UNLOCK_LIMITER, "unlock:" + ip], [env.UNLOCK_GLOBAL, "unlock"]]) {
       if (limiter && !(await limiter.limit({ key })).success) return redirect(unlockUrl(sentNext, "slow"));
     }
 
+    const knownId = await signedCookie(request, env, "known");
+    const who = { from: knownId ? "browser " + knownId : await signature(env, "address|" + ip), known: Boolean(knownId) };
+    if (!(await guess(env, who))) return redirect(unlockUrl(sentNext, "locked"));
+
     const code = String((form && form.get("code")) || "").trim();
     if (!(await safeEqual(code, env.UNLOCK_CODE))) return redirect(unlockUrl(sentNext, "wrong"));
 
-    return redirect(sentNext, await freshCookies(env));
+    await guess(env, who, true);
+    return redirect(sentNext, await newCookies(env, knownId));
   }
 
   if (path === "/lock" || path === "/logout") {

@@ -13,7 +13,7 @@
     "binding": "ASSETS",
     // Unknown addresses get /404.html (with a real 404 status)
     "not_found_handling": "404-page",
-    // These go to the script first: the GitHub data, the unlock code, and the
+    // These go to the script first: the GitHub data, the PIN, and the
     // private section (checked before any private file is sent).
     // Every other page is a plain file.
     "run_worker_first": ["/data/*", "/unlock", "/unlock.html", "/lock", "/login", "/login.html", "/logout", "/private", "/private/*"]
@@ -22,7 +22,12 @@
   "triggers": { "crons": ["*/5 * * * *"] },
   // Where the GitHub data is saved. Cloudflare creates it on the first deploy.
   "kv_namespaces": [{ "binding": "GITHUB_DATA" }],
-  // Slows down guessing the unlock code: 5 tries a minute per connection,
+  // Counts wrong PINs in one place for the whole world (see worker/guesses.js)
+  "durable_objects": { "bindings": [{ "name": "GUESSES", "class_name": "Guesses" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Guesses"] }],
+  // The job dashboard at /private/jobs/ is its own Worker (repo job-agent). It must be deployed first.
+  "services": [{ "binding": "JOB_AGENT", "service": "job-agent", "entrypoint": "Dashboard" }],
+  // Slows down guessing the PIN: 5 tries a minute per connection,
   // and 10 a minute for everyone together (see worker/auth.js)
   "ratelimits": [
     { "name": "UNLOCK_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },

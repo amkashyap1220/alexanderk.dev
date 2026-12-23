@@ -1,17 +1,18 @@
 /* ==========================================================================
-   The unlock code box: on /unlock, and in the dialog the header's lock icon
-   opens on every page. The Worker checks the code (worker/auth.js).
+   The PIN box: on /unlock, and in the dialog the header's lock icon
+   opens on every page. The Worker checks the PIN (worker/auth.js).
 
-   The box is sent in the background so a wrong code shows its message right
+   The box is sent in the background so a wrong PIN shows its message right
    there instead of reloading the page. Without scripts both still work as
    plain forms (the icon is a link to /unlock).
    ========================================================================== */
 
 (function () {
   const messages = {
-    wrong: "That's not the code.",
+    wrong: "That's not the PIN.",
     slow: "Too many tries. Wait a minute, then try again.",
-    setup: "The code isn't set up yet.",
+    locked: "Too many wrong tries, so the PIN is locked here for now. A browser that has unlocked before may still work.",
+    setup: "The PIN isn't set up yet.",
   };
   const params = new URLSearchParams(location.search);
   const onPage = location.pathname === "/unlock";

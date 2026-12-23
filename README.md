@@ -44,7 +44,8 @@ Deploying runs the tests first, so a failing test stops the deploy.
 The Worker needs these, set with `wrangler secret put`:
 
 - `GITHUB_TOKEN`: reads my public GitHub data.
-- `UNLOCK_CODE`: the code for the private section.
+- `UNLOCK_CODE`: the PIN for the private section.
+- `SESSION_KEY`: a random value (`openssl rand -base64 32`) that signs the unlocked session. Changing it locks every browser and resets the count of wrong PINs.
 - `FITNESS_GITHUB_TOKEN`: reads and writes the separate `fitness-data` repo for the fitness dashboard.
 
 ## Credits
