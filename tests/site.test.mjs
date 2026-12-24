@@ -183,7 +183,7 @@ test("the About, Stats and 404 pages have what they promise", () => {
   assert.match(stats, /Public repos only; my day-to-day C#\/\.NET work lives in private company repos\./, "Stats: the framing line");
   assert.equal((stats.match(/<div data-figure="/g) || []).length, 5, "Stats: five numbers, drawn before the data arrives");
   const notFound = pages.find((x) => x.file === "404.html").html;
-  for (const href of ["/repositories/open-tradesman", "/lab/chicago-home-value", "/repositories/alexanderk-dev"]) assert.ok(notFound.includes(`href="${href}"`), "404: " + href);
+  for (const href of ["/lab/scoundrel", "/lab/chicago-home-value", "/repositories/alexanderk-dev"]) assert.ok(notFound.includes(`href="${href}"`), "404: " + href);
   assert.match(notFound, /href="mailto:alexander\.kashyap@gmail\.com"/, "404: email");
 });
 
