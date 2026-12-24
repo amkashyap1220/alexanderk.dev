@@ -26,7 +26,7 @@ interface Props {
 const { title, description, path, ogTitle = title, ogDescription = description, noindex = false, current, schema } = Astro.props;
 // "<" written as \u003c, so nothing in the data can close the <script> early
 const schemaJson = schema && JSON.stringify({ "@context": "https://schema.org", ...schema }).replace(/</g, "\\u003c");
-const ogImage = Astro.props.ogImage ?? { src: "/og.jpg", alt: "Alexander Kashyap, software developer in the Chicago area: I build software, dig into data, and share what I learn." };
+const ogImage = Astro.props.ogImage ?? { src: "/og.jpg", alt: "Alexander Kashyap, full-stack software engineer in the Chicago area: I build software, dig into data, and share what I learn." };
 const here = (tab: Props["current"]) => (current === tab ? "page" : undefined);
 const email = "alexander.kashyap@gmail.com";
 const year = new Date().getFullYear();
@@ -103,7 +103,7 @@ const year = new Date().getFullYear();
       <div class="foot-grid">
         <div>
           <p class="foot-name">Alexander Kashyap</p>
-          <p>Software developer, Chicago area.</p>
+          <p>Full-stack software engineer, Chicago area.</p>
         </div>
         <nav aria-label="Footer">
           <ul>

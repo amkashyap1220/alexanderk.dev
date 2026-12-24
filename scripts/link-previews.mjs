@@ -19,7 +19,7 @@ const file = (p) => pathToFileURL(path.join(root, "public", p)).href;
 const cards = [
   {
     out: "og.jpg",
-    kicker: ["Software developer", "Chicago area"],
+    kicker: ["Full-stack software engineer", "Chicago area"],
     name: "Alexander Kashyap",
     dek: "I build software, dig into data, and share what I learn.",
     foot: ["Repositories", "Lab", "About"],
