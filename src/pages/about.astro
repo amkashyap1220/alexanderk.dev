@@ -14,14 +14,14 @@ import "../styles/about.css";
 const email = "alexander.kashyap@gmail.com";
 const toolbox = [
   "C#", ".NET", "SQL Server (T-SQL)", "MySQL", "Python", "pandas", "GeoPandas", "statsmodels", "DuckDB",
-  "JavaScript", "TypeScript", "Svelte", "Astro", "React", "FastAPI", "REST APIs", "C++", "Git", "Jira",
-  "AWS", "Azure", "Cloudflare Workers", "JD Edwards",
+  "JavaScript", "TypeScript", "Node.js", "Express", "React", "Svelte", "Astro", "REST APIs", "C++", "Git", "Jira",
+  "Claude API", "OpenAI API", "MCP", "AWS Textract", "AWS", "Azure", "Cloudflare Workers", "JD Edwards",
 ];
 
 ---
 <BaseLayout
   title="About · Alexander Kashyap"
-  description="About Alexander Kashyap, a software developer in the Chicago area: where I've worked and studied, the tools I use, and life outside work."
+  description="About Alexander Kashyap, a full-stack software engineer in the Chicago area: where I've worked and studied, the tools I use, and life outside work."
   path="/about"
   current="about"
   schema={{ "@type": "ProfilePage", url: "https://alexanderk.dev/about", mainEntity: person }}
@@ -31,7 +31,7 @@ const toolbox = [
   <header class="about-head">
     <p class="kicker"><span class="k">About</span> <span>Chicago area</span></p>
     <h1 class="page-hed">Alexander Kashyap</h1>
-    <p class="page-dek">Software developer. I build software, dig into data, and share what I learn.</p>
+    <p class="page-dek">Full-stack software engineer. I build software, dig into data, and share what I learn.</p>
   </header>
 
   <div class="about-grid">
@@ -40,7 +40,7 @@ const toolbox = [
       <dl class="spec">
         <div><dt>Now</dt><dd>Application Developer, <span class="nw">K-Rise Systems</span>, since Jan 2025</dd></div>
         <div><dt>Studied</dt><dd>B.S. Computer Science, Northern Illinois University, 2024</dd></div>
-        <div><dt>Certified</dt><dd>AWS Certified Cloud Practitioner</dd></div>
+        <div><dt>Certified</dt><dd>AWS Certified Cloud Practitioner, 2024</dd></div>
         <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
         <div><dt>Elsewhere</dt><dd>
           <ul class="about-links">
@@ -55,8 +55,8 @@ const toolbox = [
 
     <div class="about-body">
       <div class="about-intro">
-        <p>I&rsquo;m a software developer in the Chicago area. Since January 2025 I&rsquo;ve been an Application Developer at <span class="nw">K-Rise</span> Systems, writing C#/.NET and SQL for an <span class="nw">accounts-payable</span> automation product on JD&nbsp;Edwards. It takes an invoice from a scanned image to a voucher in the ERP. I also help set it up for clients, working with their finance teams to fit it to how they work.</p>
-        <p>On my own time I chase questions through public data, like <a href="/lab/chicago-home-value">which Chicago-area zip codes sell for less than they should</a> and <a href="/lab/pa-job-market">where a new physician assistant&rsquo;s pay goes furthest</a>, and I build free tools like <a href="/repositories/switch-to-youtube">Switch To YouTube</a>. Right now I&rsquo;m building <a href="/repositories/open-tradesman">Open Tradesman</a>, a <span class="nw">voice-to-invoice</span> app, for the PayPal AI Hackathon.</p>
+        <p>I&rsquo;m a full-stack software engineer in the Chicago area. Since January 2025 I&rsquo;ve been an Application Developer at <span class="nw">K-Rise</span> Systems, building <span class="nw">AI-powered</span> automation for JD&nbsp;Edwards in C#/.NET, SQL and Python. Our <span class="nw">accounts-payable</span> product takes an invoice from a scanned image to a voucher in the ERP, and it now handles thousands of invoices a day for two enterprise clients. I also work closely with those clients, turning their business rules into features.</p>
+        <p>On my own time I chase questions through public data, like <a href="/lab/chicago-home-value">which Chicago-area zip codes sell for less than they should</a> and <a href="/lab/pa-job-market">where a new physician assistant&rsquo;s pay goes furthest</a>, and I build free tools like <a href="/repositories/switch-to-youtube">Switch To YouTube</a> and browser games like <a href="/lab/scoundrel">Scoundrel</a>.</p>
         <p>I learn fastest by building, and I like building with people. Most of what I make is free and open: tools that help someone learn a thing or make a decision.</p>
       </div>
 
@@ -68,12 +68,15 @@ const toolbox = [
             <h3>K-Rise Systems</h3>
             <p class="role">Application Developer, Aurora, IL</p>
             <ul class="what">
-              <li>Worked on the rebuild of the company&rsquo;s AP Automation product for JD Edwards in C# and .NET, adding AI features across the invoice pipeline, from scanned capture through validation to JD Edwards vouchers.</li>
-              <li>Help set it up for clients: gathering requirements from their finance teams, fitting it to their workflows, and carrying improvements back into the product.</li>
-              <li>Wrote the SQL that inserts and updates JD Edwards tables as invoices move through the pipeline, keeping accounts-payable data in sync between systems.</li>
-              <li>Built its reports and dashboards (SQL queries, JavaScript and CSS) so clients can see how the automation performs.</li>
-              <li>Used AI APIs to match addresses read from scanned invoices against address records, cutting down manual lookups.</li>
-              <li>Supported EASYPay and EASYCommerce, the company&rsquo;s .NET payments and e-commerce apps, including the SQL that keeps their data in sync with JD Edwards.</li>
+              <li>Rebuilt the company&rsquo;s accounts-payable automation platform for JD Edwards in C# and .NET, from scanned capture to voucher creation.</li>
+              <li>Built the invoice upload pipeline that replaced fully manual entry: AWS Textract reads the invoice, and an LLM with a custom system prompt maps the data into JD Edwards. It now processes thousands of invoices a day across two enterprise clients.</li>
+              <li>Redesigned vendor address matching with AI APIs. The hardcoded algorithm it replaced was under 10% accurate; the new approach is over 90% accurate and cuts manual lookups.</li>
+              <li>Built approve-by-email and weekly AI-powered invoice reports, so client approvers can review, approve and track invoices without logging in to the app.</li>
+              <li>Turned clients&rsquo; approval hierarchies and business rules into custom workflows, and carried reusable improvements back into the core product.</li>
+              <li>Was the main point of contact for client implementations while senior engineers were on leave, in preparation for leading client projects on my own.</li>
+              <li>Helped build an MCP server that connects AI agents to the company&rsquo;s development platform, for AI-powered development.</li>
+              <li>Wrote the SQL that inserts and updates JD Edwards tables, plus the reporting queries and dashboards (SQL, JavaScript and CSS) that let clients monitor how the automation performs.</li>
+              <li>Contributed to EASYPay and EASYCommerce, the company&rsquo;s .NET payments and e-commerce apps, including the SQL that keeps their payment and order data in sync with JD Edwards.</li>
             </ul>
           </li>
           <li>
@@ -81,8 +84,8 @@ const toolbox = [
             <h3>Outlier, a Scale AI platform</h3>
             <p class="role">AI Evaluator, contract, remote</p>
             <ul class="what">
-              <li>Evaluated and compared AI-written code for correctness, clarity and quality. My feedback was used as training data to improve large language models.</li>
-              <li>Applied detailed scoring rubrics to coding tasks, flagging bugs and logic errors.</li>
+              <li>Evaluated AI-written code for correctness, clarity and quality. My findings were used as training data to improve large language models.</li>
+              <li>Applied structured scoring rubrics to coding tasks, finding bugs and logic errors.</li>
             </ul>
           </li>
           <li>
@@ -98,12 +101,12 @@ const toolbox = [
             </ul>
           </li>
           <li>
-            <p class="h-when mono">May 2022 &ndash; Jan 2023</p>
+            <p class="h-when mono">May &ndash; Aug 2022</p>
             <h3>Chamberlain Group</h3>
             <p class="role">Software Engineering Intern, Middleware, Chicago</p>
             <ul class="what">
               <li>Built REST API endpoints in .NET 6 for the myQ connected-device platform.</li>
-              <li>Helped migrate services from .NET Core 3.1 to .NET 6, in an Agile/Scrum team.</li>
+              <li>Helped migrate services from .NET Core 3.1 to .NET 6 for better performance and maintainability, in an Agile/Scrum team.</li>
             </ul>
           </li>
         </ol>
