@@ -16,15 +16,15 @@ const count = projects.length;
 const first = projects.map((p) => p.when.start.slice(0, 4)).sort()[0];
 const more = projects.filter((p) => p.tier === "more");
 const archive = projects.filter((p) => p.tier === "archive");
-const tm = project("open-tradesman");
 const sc = project("scoundrel");
+const hv = project("home-value-score");
 const site = project("alexanderk-dev");
 // A research project's main page is its write-up (which links to how it was built)
 const href = (p: (typeof projects)[number]) => p.kind === "Research" && p.writeup ? p.writeup.href : `/repositories/${p.slug}`;
 ---
 <BaseLayout
   title="Repositories · Alexander Kashyap"
-  description="Projects by Alexander Kashyap: a voice-to-invoice app for the PayPal AI Hackathon, the Scoundrel card game, this site, and more, newest first."
+  description="Projects by Alexander Kashyap: the Scoundrel card game, a map of the best-value zip codes around Chicago, this site, and more, newest first."
   path="/repositories/"
   current="projects"
 >
@@ -41,21 +41,6 @@ const href = (p: (typeof projects)[number]) => p.kind === "Research" && p.writeu
       <h2 id="feat-h" class="h-label">Featured repositories</h2>
     </div>
 
-    <article class="feat" aria-labelledby="tm-h">
-      <div class="feat-text">
-        <p class="kicker"><span class="k">{tm.name}</span> <span>PayPal AI Hackathon</span> <span>Nov 2026</span> <span>{tm.status}</span></p>
-        <h3 id="tm-h" class="hed feat-hed"><a href={`/repositories/${tm.slug}`}>{tm.headline}</a></h3>
-        <p class="q">{tm.question}</p>
-        <p class="h-text">A voice-first estimating app for tradespeople. Claude turns a spoken job description into an itemized, priced estimate, and PayPal invoicing handles the money. The AI does the tedious part; prices and payments never depend on it.</p>
-        <p class="stack">{tm.chips.map((c, i) => <>{i > 0 && " "}<Tech name={c} /></>)}</p>
-        <p class="feat-links"><a class="h-more" href={`/repositories/${tm.slug}`}>How it works</a></p>
-      </div>
-      <figure class="pic feat-fig">
-        <img {...pics("open-tradesman")} sizes="(min-width: 1024px) 742px, (min-width: 720px) calc(100vw - 64px), calc(100vw - 32px)" width="1200" height="630" decoding="async" alt="Three phone screens from the app: the price list in Settings, the home screen with a yellow microphone button, and a $525 estimate for painting a room's walls and ceiling, all in Spanish">
-        <figcaption>The price list, the home screen and an estimate, here in Spanish. The big yellow button is the microphone.</figcaption>
-      </figure>
-    </article>
-
     <article class="feat" aria-labelledby="sc-h">
       <div class="feat-text">
         <p class="kicker"><span class="k">{sc.name}</span> <span>{sc.kind}</span> <span>{years(sc.when)}</span> <span>{sc.status}</span></p>
@@ -66,8 +51,23 @@ const href = (p: (typeof projects)[number]) => p.kind === "Research" && p.writeu
         <p class="feat-links"><a class="h-more" href={sc.writeup!.href}>Play it</a> <a class="h-more" href={`/repositories/${sc.slug}`}>How it's built</a></p>
       </div>
       <figure class="pic feat-fig">
-        <img {...pics("scoundrel")} sizes="(min-width: 1024px) 742px, (min-width: 720px) calc(100vw - 64px), calc(100vw - 32px)" width="1200" height="630" loading="lazy" decoding="async" alt="The game on a computer screen: a health bar at 12 of 20 over a room of four storybook-style cards: a bearded King of spades holding a sword, the 7 of diamonds, a Queen of clubs drawn as a sorceress with a staff, and the 5 of hearts">
+        <img {...pics("scoundrel")} sizes="(min-width: 1024px) 742px, (min-width: 720px) calc(100vw - 64px), calc(100vw - 32px)" width="1200" height="630" decoding="async" alt="The game on a computer screen: a health bar at 12 of 20 over a room of four storybook-style cards: a bearded King of spades holding a sword, the 7 of diamonds, a Queen of clubs drawn as a sorceress with a staff, and the 5 of hearts">
         <figcaption>A room of four cards: two monsters, a weapon and a potion.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feat" aria-labelledby="hv-h">
+      <div class="feat-text">
+        <p class="kicker"><span class="k">{hv.name}</span> <span>{hv.kind}</span> <span>{years(hv.when)}</span> <span>{hv.status}</span></p>
+        <h3 id="hv-h" class="hed feat-hed"><a href={hv.writeup!.href}>{hv.headline}</a></h3>
+        <p class="q">{hv.question}</p>
+        <p class="h-text">An interactive map that scores every Chicago-area zip code on schools, safety, commute, train access, walkability, home age and price or rent, with weights you set. It also shows which zips sell for less, or more, than their features predict.</p>
+        <p class="stack">{hv.chips.map((c, i) => <>{i > 0 && " "}<Tech name={c} /></>)}</p>
+        <p class="feat-links"><a class="h-more" href={hv.writeup!.href}>Explore the map</a> <a class="h-more" href={`/repositories/${hv.slug}`}>How it&rsquo;s built</a></p>
+      </div>
+      <figure class="pic feat-fig">
+        <img {...pics("chicago-home-value")} sizes="(min-width: 1024px) 742px, (min-width: 720px) calc(100vw - 64px), calc(100vw - 32px)" width="1200" height="630" loading="lazy" decoding="async" alt="Map of Chicago-area zip codes colored from red (low score) to green (high score), with the 20 best-value zips outlined in blue">
+        <figcaption>Red scores low, green high. The 20 best-value zips are outlined in blue.</figcaption>
       </figure>
     </article>
 

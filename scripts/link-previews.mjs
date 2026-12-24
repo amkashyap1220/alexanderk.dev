@@ -32,12 +32,6 @@ const cards = [
     foot: ["By Alexander Kashyap"],
   },
   {
-    out: "repositories/open-tradesman.jpg",
-    kicker: ["Open Tradesman", "PayPal AI Hackathon"],
-    hed: "Talk through the job in your language. The customer gets a priced estimate in theirs.",
-    foot: ["By Alexander Kashyap"],
-  },
-  {
     out: "repositories/alexanderk-dev.jpg",
     kicker: ["This site", "Astro", "Cloudflare"],
     hed: "A static site that keeps its own numbers fresh",

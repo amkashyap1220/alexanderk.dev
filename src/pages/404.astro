@@ -7,9 +7,9 @@ import "../styles/editorial.css";
 
 const email = "alexander.kashyap@gmail.com";
 // The homepage's featured three, each linked to its main page
-const picks = ["open-tradesman", "home-value-score", "alexanderk-dev"].map((slug) => {
+const picks = ["scoundrel", "home-value-score", "alexanderk-dev"].map((slug) => {
   const p = project(slug);
-  return { name: p.name, headline: p.headline ?? p.name, question: p.question ?? p.tagline, href: p.kind === "Research" && p.writeup ? p.writeup.href : `/repositories/${p.slug}` };
+  return { name: p.name, headline: p.headline ?? p.name, question: p.question ?? p.tagline, href: p.writeup?.href ?? `/repositories/${p.slug}` };
 });
 ---
 <BaseLayout
